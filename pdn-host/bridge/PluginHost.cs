@@ -690,7 +690,7 @@ internal static class PluginHost
                 jw.WriteString("name", e.Name);
                 if (e.SubMenuName is { } sub) jw.WriteString("submenu", sub); else jw.WriteNull("submenu");
                 if (IconPng(e.Image) is { } icon) jw.WriteString("icon", icon); else jw.WriteNull("icon");
-                jw.WriteBoolean("adjustment", false);
+                jw.WriteBoolean("adjustment", IsAdjustment(t));
                 jw.WriteBoolean("configurable", configurable);
                 jw.WriteString("kind", t.IsSubclassOf(typeof(PropertyBasedEffect)) ? "propertyBased" : "classic");
                 jw.WriteBoolean("clipboard", ctx.ReadsClipboard);
@@ -729,7 +729,7 @@ internal static class PluginHost
                 jw.WriteString("name", e.Name);
                 if (e.SubMenuName is { } sub) jw.WriteString("submenu", sub); else jw.WriteNull("submenu");
                 if (IconPng(e.Image) is { } icon) jw.WriteString("icon", icon); else jw.WriteNull("icon");
-                jw.WriteBoolean("adjustment", false);
+                jw.WriteBoolean("adjustment", IsAdjustment(t));
                 jw.WriteBoolean("configurable", configurable);
                 jw.WriteString("kind", "gpu");
                 jw.WriteBoolean("clipboard", ctx.ReadsClipboard);
@@ -753,6 +753,10 @@ internal static class PluginHost
         }
         return Encoding.UTF8.GetString(ms.ToArray());
     }
+
+    /// Whether an effect declares itself an adjustment ([EffectCategory]), which Paint.NET lists under Adjustments.
+    private static bool IsAdjustment(Type t) =>
+        Attribute.GetCustomAttribute(t, typeof(EffectCategoryAttribute)) is EffectCategoryAttribute { Category: EffectCategory.Adjustment };
 
     /// An effect's menu icon as a PNG in base64, or null when it has none, it is no icon (over 256 pixels a side), or it
     /// cannot be written. Not in the browser yet, whose System.Drawing is paint.rs's own.

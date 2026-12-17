@@ -62,6 +62,8 @@ fn leak(s: &str) -> &'static str {
 struct Menu {
     actions: std::collections::HashMap<String, &'static crate::action::ActionDef>,
     submenus: std::collections::HashMap<&'static str, &'static str>,
+    /// The effects that declare themselves adjustments.
+    adjustments: std::collections::HashSet<&'static str>,
 }
 
 static MENU: std::sync::LazyLock<std::sync::RwLock<Menu>> =
@@ -187,6 +189,24 @@ pub fn action(action_id: &str) -> Option<&'static crate::action::ActionDef> {
         .actions
         .get(action_id)
         .copied()
+}
+
+/// Records whether registered effect `id` declares itself an adjustment, which Paint.NET lists under Adjustments.
+pub fn remember_adjustment(id: &'static str, adjustment: bool) {
+    let mut menu = MENU.write().unwrap_or_else(|e| e.into_inner());
+    if adjustment {
+        menu.adjustments.insert(id);
+    } else {
+        menu.adjustments.remove(id);
+    }
+}
+
+/// Whether registered effect `id` declares itself an adjustment.
+pub fn is_adjustment(id: &str) -> bool {
+    MENU.read()
+        .unwrap_or_else(|e| e.into_inner())
+        .adjustments
+        .contains(id)
 }
 
 /// The submenu action (`effects.plugins.<name>.submenu`) registered effect `id` declares, if any.
@@ -994,6 +1014,10 @@ mod native {
                 eff.get("submenu").and_then(Value::as_str),
                 def.icon,
             );
+            super::remember_adjustment(
+                key,
+                eff.get("adjustment").and_then(Value::as_bool) == Some(true),
+            );
             keys.push(key);
             reg.insert(
                 key,
@@ -1743,6 +1767,10 @@ mod web {
                     name,
                     eff.get("submenu").and_then(Value::as_str),
                     def.icon,
+                );
+                super::remember_adjustment(
+                    key,
+                    eff.get("adjustment").and_then(Value::as_bool) == Some(true),
                 );
                 keys.push(key);
                 REGISTRY.with(|r| {
