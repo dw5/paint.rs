@@ -1396,8 +1396,12 @@ pub fn get(id: &str) -> Option<&'static ActionDef> {
         .or_else(|| crate::effect::dotnet::action(id))
 }
 
+/// The category of the Extra effect behind a menu action; `None` for every other action.
+pub fn extra_category(action_id: &str) -> Option<crate::effect::Category> {
+    extra_item(action_id).map(|m| m.category)
+}
+
 /// The manifest row behind an Extra menu action; `None` for every other action.
-#[cfg(test)]
 pub fn extra_item(action_id: &str) -> Option<&'static crate::effect::extra::manifest::ExtraItem> {
     let id = action_id
         .strip_prefix("adjustment.")

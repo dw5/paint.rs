@@ -230,13 +230,15 @@ fn icon_of(app: &AppWorkspace, id: &str) -> String {
 }
 
 /// What an entry's plugin slot marks (S§4.1): a plugin or an Extra (the same gray plus, their
-/// tooltips differ), an installed third-party plug-in or look (a puzzle piece), or nothing.
+/// tooltips differ), an installed WebAssembly plug-in or look (a puzzle piece), an installed Paint.NET plug-in (a blue
+/// one), or nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Mark {
     None,
     Plugin,
     Extra,
     ThirdParty,
+    PaintNet,
 }
 
 /// An entry's mark; submenu parents never carry one.
@@ -249,6 +251,8 @@ pub(crate) fn mark(entry: &MenuEntry) -> Mark {
             let installed = id.strip_prefix("menu.effects.");
             if installed.is_some_and(pdn_core::effect::wasm::is_plugin) {
                 Mark::ThirdParty
+            } else if installed.is_some_and(pdn_core::effect::dotnet::is_plugin) {
+                Mark::PaintNet
             } else if action::plugin_item(id).is_some() {
                 Mark::Plugin
             } else if action::is_extra(id) {
@@ -653,6 +657,10 @@ fn show_popup(
             tooltip::item(&response, Path::Pdn, v.enabled, || {
                 plugin_tooltip(v.id).unwrap_or_default()
             });
+        } else if v.mark == Mark::PaintNet {
+            tooltip::item(&response, Path::Pdn, v.enabled, || {
+                format!("{}\n{PAINT_NET_PLUGIN}", v.label.trim_end_matches("..."))
+            });
         } else if v.mark == Mark::Extra {
             tooltip::item(&response, Path::Pdn, v.enabled, || {
                 extra_tooltip(v.id).unwrap_or_default()
@@ -817,10 +825,10 @@ fn entry(
         };
         let rect = px::snap_rect(plugin_indicator_rect(rect), ppp);
         let layer = px::snap_rect(p.rect, ppp).min;
-        let icon = if v.mark == Mark::ThirdParty {
-            "third_party_plugin_indicator.png"
-        } else {
-            "plugin_indicator.png"
+        let icon = match v.mark {
+            Mark::ThirdParty => "third_party_plugin_indicator.png",
+            Mark::PaintNet => "paint_net_plugin_indicator.png",
+            _ => "plugin_indicator.png",
         };
         img::paint_icon_in_layer(&painter, icon, rect, fill, filter, layer);
     }
@@ -850,6 +858,12 @@ pub fn plugin_tooltip(action_id: &str) -> Option<String> {
 /// S§4.1 "Tooltips": the line every Extra item's and tool's tip ends with.
 pub const FROM_PHOTOCRAFT: &str = "(from PhotoCraft)";
 
+/// The same line of Object Align's commands, which are paint.rs's own.
+pub const BUILT_IN: &str = "(built into paint.rs)";
+
+/// The same line of an installed Paint.NET plug-in's effect.
+pub const PAINT_NET_PLUGIN: &str = "(Paint.NET plug-in)";
+
 /// S§4.1: the plus as text, after an Extra item's name in a list that draws no icon (a
 /// drop-down's choices).
 pub const PLUS_TEXT: &str = " +";
@@ -865,7 +879,10 @@ pub fn extra_tooltip(action_id: &str) -> Option<String> {
         .filter(|_| action::is_extra(action_id) && action_id != action::BATCH_EXPORT)?
         .label?
         .trim_end_matches("...");
-    Some(format!("{name}\n{FROM_PHOTOCRAFT}"))
+    let own = action::extra_category(action_id)
+        == Some(pdn_core::effect::Category::Effect("objectAlign"));
+    let from = if own { BUILT_IN } else { FROM_PHOTOCRAFT };
+    Some(format!("{name}\n{from}"))
 }
 
 /// Shows `menu` (and its open submenu) over everything painted in `ui`'s layer so far, and runs
@@ -1193,6 +1210,10 @@ mod tests {
         assert_eq!(
             extra_tooltip("menu.effects.pcSolarize").unwrap(),
             "Solarize\n(from PhotoCraft)"
+        );
+        assert_eq!(
+            extra_tooltip("menu.effects.pcAlignLeft").unwrap(),
+            "Align Left\n(built into paint.rs)"
         );
         assert_eq!(extra_tooltip("menu.effects.bbDream"), None);
         assert_eq!(extra_tooltip("menu.effects.embossEffect"), None);
