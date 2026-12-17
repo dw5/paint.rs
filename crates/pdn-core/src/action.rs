@@ -1318,7 +1318,7 @@ static PLUGIN_ACTIONS: std::sync::LazyLock<Vec<ActionDef>> = std::sync::LazyLock
     v
 });
 
-/// One action per Extra manifest row, the three Extra-only Effects submenus and the Extra commands
+/// One action per Extra manifest row, the Extra-only Effects submenus and the Extra commands
 /// outside the manifest (Edit ▸ Fill Selection (Content-Aware), Edit ▸ Fade, Layers ▸ Rasterize
 /// Text Layer) (S§4.1, R§B), built as `PLUGIN_ACTIONS` is.
 static EXTRA_ACTIONS: std::sync::LazyLock<Vec<ActionDef>> = std::sync::LazyLock::new(|| {
@@ -1341,6 +1341,7 @@ static EXTRA_ACTIONS: std::sync::LazyLock<Vec<ActionDef>> = std::sync::LazyLock:
         .collect();
     for (id, label) in [
         ("effects.brushStrokes.submenu", "Brush Strokes"),
+        ("effects.objectAlign.submenu", "Object Align"),
         ("effects.sketch.submenu", "Sketch"),
         ("effects.texture.submenu", "Texture"),
     ] {

@@ -125,6 +125,13 @@ pub const MANIFEST: &[ExtraItem] = &[
     ExtraItem { id: "pcPathBlur", name: "Path Blur", category: E("blurring"), configurable: true, icon: "path_blur_effect.png" },
     ExtraItem { id: "pcVanishingPoint", name: "Vanishing Point", category: E("distort"), configurable: true, icon: "vanishing_point_effect.png" },
     ExtraItem { id: "pcFlame", name: "Flame", category: E("render"), configurable: true, icon: "flame_effect.png" },
+    ExtraItem { id: "pcCenterBoth", name: "Center Both", category: E("objectAlign"), configurable: false, icon: "center_both_effect.png" },
+    ExtraItem { id: "pcCenterHorizontally", name: "Center Horizontally", category: E("objectAlign"), configurable: false, icon: "center_horizontally_effect.png" },
+    ExtraItem { id: "pcCenterVertically", name: "Center Vertically", category: E("objectAlign"), configurable: false, icon: "center_vertically_effect.png" },
+    ExtraItem { id: "pcAlignLeft", name: "Align Left", category: E("objectAlign"), configurable: false, icon: "align_left_effect.png" },
+    ExtraItem { id: "pcAlignRight", name: "Align Right", category: E("objectAlign"), configurable: false, icon: "align_right_effect.png" },
+    ExtraItem { id: "pcAlignTop", name: "Align Top", category: E("objectAlign"), configurable: false, icon: "align_top_effect.png" },
+    ExtraItem { id: "pcAlignBottom", name: "Align Bottom", category: E("objectAlign"), configurable: false, icon: "align_bottom_effect.png" },
     ExtraItem { id: "pcPuppetWarp", name: "Puppet Warp", category: Category::Layers, configurable: true, icon: "menu_layers_puppet_warp_icon.png" },
     ExtraItem { id: "pcPerspectiveWarp", name: "Perspective Warp", category: Category::Layers, configurable: true, icon: "menu_layers_perspective_warp_icon.png" },
 ];

@@ -5,6 +5,7 @@
 //! the plus.
 
 pub mod adjust;
+pub mod align;
 pub mod blur;
 pub mod blur_gallery;
 pub mod camera_raw;
@@ -51,6 +52,7 @@ pub fn effects() -> Vec<EffectDef> {
     effects.extend(render::effects());
     effects.extend(vanishing::effects());
     effects.extend(flame::effects());
+    effects.extend(align::effects());
     effects.extend(warp::effects());
     effects.sort_by_key(|def| {
         manifest::MANIFEST
@@ -438,7 +440,7 @@ mod tests {
         assert_eq!(provenance_of("pcSolarize"), Provenance::Extra);
     }
 
-    /// Extra items are actions with literal labels, like plugins; so are the four new submenus.
+    /// Extra items are actions with literal labels, like plugins; so are the new submenus.
     #[test]
     fn extra_actions_resolve() {
         use crate::action::{extra_item, get, menu_label, plugin_item};
@@ -458,6 +460,7 @@ mod tests {
         assert_eq!(menu_label(&app, "menu.effects.pcSolarize"), "Solarize");
         for (id, label) in [
             ("effects.brushStrokes.submenu", "Brush Strokes"),
+            ("effects.objectAlign.submenu", "Object Align"),
             ("effects.sketch.submenu", "Sketch"),
             ("effects.texture.submenu", "Texture"),
         ] {
@@ -469,7 +472,7 @@ mod tests {
             .map(|(k, _)| k)
             .collect();
         let used: Vec<_> = effects().iter().map(|d| d.category).collect();
-        for key in ["brushStrokes", "sketch", "texture"] {
+        for key in ["brushStrokes", "objectAlign", "sketch", "texture"] {
             let member = used.contains(&crate::effect::Category::Effect(key));
             assert_eq!(keys.contains(&key), member, "{key}");
         }
